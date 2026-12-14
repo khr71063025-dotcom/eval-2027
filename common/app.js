@@ -87,7 +87,7 @@ function lecture(c, k) {
   SL.load(c).then(deck => {
     if (cur.c !== c || cur.k !== k) return;
     const sd = deck.slides[k - 1]; if (!sd) return;
-    cur.deck = deck; cur.S = (sd.n || 0) + 1; cur.st = back ? cur.S - 1 : 0;
+    cur.deck = deck; cur.S = sd.n || 1; cur.st = back ? cur.S - 1 : 0;
     SL.render($("sl"), deck, k - 1, cur.st); $("allst").hidden = cur.S < 2; stepUI();
   }).catch(() => { const h = $("sl"); if (h) h.innerHTML = `<div class="load">슬라이드를 불러오지 못했습니다. 새로 고침해 주세요.</div>`; });
   stepUI();
