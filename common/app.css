@@ -19,7 +19,7 @@ nav a.on .n{background:var(--vi);color:#fff}nav a .h{margin-left:auto;font-size:
 .bar .ttl{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px}
 .who b{padding:6px 10px;border-radius:99px;background:var(--side)}.who b.t{background:var(--vi);color:#fff}
-.who .adm{border:1px solid var(--vi);color:var(--vi);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}
+.who .adm,.adminp .adm{border:1px solid var(--vi);color:var(--vi);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}
 .adminp{padding:24px;max-width:1100px;margin:0 auto}.adminp h2{margin:0 0 6px}.adminp .st{display:block}
 .atbl{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}.atbl th,.atbl td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}.atbl td.c{text-align:center;font-variant-numeric:tabular-nums}
 .who button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}

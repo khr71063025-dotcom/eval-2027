@@ -53,7 +53,7 @@ function gate() {
   g.hidden = false; draw();
 }
 function whoBar() {
-  $("who").innerHTML = ME ? `${ME.role === "t" ? `<b class="t">강사</b>` : `<b>${esc(ME.g)}조 · ${esc(ME.n)}</b>`}${ME.role === "t" ? `<a href="#admin" class="adm">전체 관리</a>` : ""}<button id="out">${ME.role === "t" ? "나가기" : "바꾸기"}</button>` : "";
+  $("who").innerHTML = ME ? `${ME.role === "t" ? `<b class="t">강사</b>` : `<b>${esc(ME.g)}조 · ${esc(ME.n)}</b>`}${ME.role === "t" ? (location.hash === "#admin" ? `<a href="${backHash()}" class="adm">← 강의로 돌아가기</a>` : `<a href="#admin" class="adm">전체 관리</a>`) : ""}<button id="out">${ME.role === "t" ? "나가기" : "바꾸기"}</button>` : "";
   const o = $("out"); if (o) o.onclick = () => { if (ME.role === "t") ME = null; put(LKEY, ME); gate(); };
 }
 
@@ -121,6 +121,9 @@ document.addEventListener("keydown", e => {
 });
 
 /* 강사 · 전체 관리 */
+// 전체 관리에서 돌아갈 곳: 마지막으로 보던 강의 슬라이드
+let lastLec = "";
+function backHash() { return lastLec || (ONLY ? `#c${ONLY}` : "#cover"); }
 function admin() {
   $("ttl").textContent = "강사 · 전체 관리";
   const box = document.createElement("div"); box.className = "adminp";
@@ -132,7 +135,7 @@ function admin() {
     const by = {}; rs.forEach(r => { (by[r.pid] = by[r.pid] || []).push(r); });
     const ids = Object.keys(by).sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
     const groups = [...new Set(rs.map(r => r.group).filter(Boolean))].sort((a, b) => a - b);
-    box.innerHTML = `<h2>전체 관리</h2><p style="color:var(--mut);margin:0">${st.mode === "shared" ? "실시간 공유 중 · 참가자가 적는 대로 바로 늘어납니다" : st.mode === "read" ? "이 계정은 공유 저장 권한이 없습니다 · 아래는 이 기기 기록입니다" : "공유 저장소에 연결되지 않았습니다 · 아래는 이 기기 기록입니다"}${st.err ? " · " + esc(st.err) : ""}</p>
+    box.innerHTML = `<p style="margin:0 0 10px"><a href="${backHash()}" class="adm" style="display:inline-block">← 강의로 돌아가기</a></p><h2>전체 관리</h2><p style="color:var(--mut);margin:0">${st.mode === "shared" ? "실시간 공유 중 · 참가자가 적는 대로 바로 늘어납니다" : st.mode === "read" ? "이 계정은 공유 저장 권한이 없습니다 · 아래는 이 기기 기록입니다" : "공유 저장소에 연결되지 않았습니다 · 아래는 이 기기 기록입니다"}${st.err ? " · " + esc(st.err) : ""}</p>
     <table class="atbl"><thead><tr><th>실습</th><th class="c">기록</th>${groups.map(g => `<th class="c">${esc(g)}조</th>`).join("")}</tr></thead><tbody>
     ${ids.map(id => `<tr><td>${esc(NAME[id] || pTitle(id))}</td><td class="c"><b>${by[id].length}</b></td>${groups.map(g => `<td class="c">${by[id].filter(r => r.group === g).length || ""}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="2" style="color:var(--mut)">아직 들어온 기록이 없습니다</td></tr>`}
     </tbody></table><p style="font-size:14px">모두 ${rs.length}건 · 조 ${groups.length}개</p><div id="delw" class="prx"></div>`;
@@ -141,6 +144,7 @@ function admin() {
   const off = STORE.on(paint); paint();
 }
 function route() {
+  if (/^#c[1-8]/.test(location.hash) || location.hash === "#cover") lastLec = location.hash;
   whoBar();
   if (!ME) { gate(); }
   const h = location.hash.slice(1), m = /^c([1-8])(?:\/(\d+))?$/.exec(h);
