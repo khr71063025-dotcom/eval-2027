@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 실습 기록: 누구나 읽기, 정해진 모양의 기록만 쓰기, 지우기 허용 (연수 기간 동안만)
+    match /subs/{id} {
+      allow read: if true;
+      allow create, update: if request.time < timestamp.date(2027, 7, 1)
+        && request.resource.data.keys().hasOnly(['key', 'pid', 'mode', 'group', 'name', 'data', 'ts'])
+        && request.resource.data.key is string && request.resource.data.key.size() < 300
+        && request.resource.data.data is string && request.resource.data.data.size() < 200000;
+      allow delete: if request.time < timestamp.date(2027, 7, 1);
+    }
+  }
+}
