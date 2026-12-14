@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과목 4 · 수행평가 과제 개발 및 피드백 | 학생평가 전문가 연수</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="../common/prac.css">
+<link rel="stylesheet" href="../common/app.css">
+<script>window.BASE = "../"; window.ONLY = 4;</script>
+</head>
+<body>
+<div class="app" id="app">
+<nav id="nav" aria-label="목차">
+<div class="brand"><i></i>학생평가 연수</div>
+<a href="#cover" data-v="cover"><span class="n" style="border-color:var(--ink);color:var(--ink)">★</span>표지</a>
+<div class="grp">과목</div>
+<div id="list"></div>
+<div class="foot">2026 학생평가 전문가 연수 · 기본과정<br>과목 1~8 · 24시간</div>
+</nav>
+<main>
+<div class="bar"><button class="iconb" id="tog" aria-label="목차 숨기기·보이기" title="목차 숨기기·보이기">☰</button><div class="ttl" id="ttl"></div><div class="who" id="who"></div></div>
+<div id="main"></div>
+</main>
+</div>
+<div class="gate" id="gate" hidden></div>
+<script src="../common/firebase-config.js"></script>
+<script src="../common/slides.js"></script>
+<script src="../common/store.js"></script>
+<script src="../common/stds.js"></script>
+<script src="../common/prac.js"></script>
+<script src="../c4/practices.js"></script>
+<script src="../common/app.js"></script>
+</body>
+</html>
