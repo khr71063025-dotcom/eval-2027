@@ -173,3 +173,32 @@
 .prx .ghead{gap:10px;flex-wrap:wrap}
 .prx .btn.danger{color:#C0392B;border:1px solid #E7B4AE}.prx .btn.danger.armed{background:#C0392B;color:#fff;border-color:#C0392B}
 .prx .gsub{margin-top:12px}.prx .gsub .flabel{margin-bottom:6px}
+
+/* ---- 밝은·어두운 화면 모두에서 선택이 잘 보이게 ---- */
+.prx{--soft:light-dark(#F1EEFF,#2A2450);--good:light-dark(#F2FBD9,#223018);--warn:light-dark(#FFF1E6,#3A2A1C);--selbg:#6B4EFF;--selink:#fff}
+.prx .intro,.prx table.lv tr.hi,.prx .peerbox{background:var(--soft);color:var(--ink)}
+.prx .note.good,.prx .tbl input.self{background:var(--good);color:var(--ink)}
+.prx .note.warn{background:var(--warn);color:var(--ink)}
+.prx .submitbar,.prx .stat,.prx .modal-card,.prx .circ{background:var(--bg);color:var(--ink)}
+.prx textarea.prompt{background:var(--card);color:var(--ink)}
+.prx .tside a b{background:var(--bg);color:var(--ink)}
+.prx .tside a.on{background:var(--selbg);color:var(--selink)}
+/* 고른 항목: 보라 바탕 + 흰 글씨 + ✓ */
+.prx .chip,.prx .dot{border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.prx .chip:hover,.prx .dot:hover{border-color:var(--selbg)}
+.prx .chip.on,.prx .dot.on{background:var(--selbg);border-color:var(--selbg);color:var(--selink);font-weight:700;box-shadow:0 0 0 2px light-dark(#D9D1FF,#4B3FA0)}
+.prx .chip.on::before{content:"✓ "}
+.prx .ccard{color:var(--ink);background:var(--bg)}
+.prx .ccard.on{border:2px solid var(--selbg);background:var(--soft);color:var(--ink);box-shadow:0 0 0 2px light-dark(#D9D1FF,#4B3FA0);position:relative}
+.prx .ccard.on::after{content:"✓";position:absolute;top:6px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--selbg);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+/* 개인 / 조 버튼 */
+.prx .seg{border:1.5px solid var(--line);background:var(--card)}
+.prx .seg button{color:var(--ink);font-weight:600}
+.prx .seg button.on{background:var(--selbg);color:var(--selink);font-weight:800;box-shadow:0 2px 8px rgba(107,78,255,.35)}
+.prx .seg button:not(.on):not(:disabled):hover{background:var(--soft)}
+.prx .seg.big{display:flex;width:100%;padding:4px;margin:6px 0 12px}
+.prx .seg.big button{flex:1;padding:12px 10px;font-size:16px}
+.prx .tabnote{font-size:14px;color:var(--muted);margin:0 0 12px}
+.prx .gsheet{margin-top:16px;border:2px solid var(--selbg);border-radius:16px;padding:14px}
+.prx .gsheet>.ghead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.prx{--C:light-dark(#111318,#F3F4F7);--D:light-dark(#7C8290,#B5BAC4)}

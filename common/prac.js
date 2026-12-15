@@ -401,7 +401,6 @@ function recCard(p, r, del) {
 function renderPractice(el, pid, opt) {
   const p = PBY[pid]; if (!p) return;
   WHO = { name: opt.name || "", group: opt.group || "" };
-  let mode = p.mode === "개인" ? "개인" : (WHO.group ? "조" : "개인");
   if (opt.teacher) { el.innerHTML = ""; const box = h("div", { class: "prx" },
       h("div", { class: "phead" }, h("div", {}, h("div", { class: "kicker" }, `실습 ${p.id} · ⏱ ${p.time} · 권장 ${p.mode}`), h("h2", { class: "ptitle" }, p.title))),
       h("div", { class: "intro", html: p.intro }));
@@ -410,43 +409,82 @@ function renderPractice(el, pid, opt) {
     const d0 = () => { fb.innerHTML = ""; p.fields.forEach(f => fb.append(renderField(f, tmp[f.k], v => { tmp[f.k] = v; }, ctx))); };
     pv.addEventListener("toggle", () => { if (pv.open && !fb.childElementCount) d0(); }); pv.append(fb);
     box.append(pv, gallery(p)); el.append(box); return; }
-  let data = STORE.mine(pid, mode, WHO.group, WHO.name) || {};
+  // 개인 탭: 내가 적는 칸 / 조 탭: 조원 결과 보기 + 조 종합
+  let tab = opt.tab === "조" && WHO.group ? "조" : "개인";
   el.innerHTML = "";
   const box = h("div", { class: "prx" });
-  const formBox = h("div", { class: "form" });
-  const status = h("span", { class: "muted small" }, stText());
-  const ctx = { get data() { return data; }, rerender: () => draw(), rerenderSoft: () => { clearTimeout(ctx._t); ctx._t = setTimeout(draw, 400); } };
-  let editing = 0;
-  const draw = () => { formBox.innerHTML = ""; p.fields.forEach(f => formBox.append(renderField(f, data[f.k], (v, quiet) => { data[f.k] = v; editing = Date.now(); status.textContent = "저장하는 중…";
-    STORE.save(pid, mode, WHO.group, WHO.name, data).then(r => { status.textContent = r === "shared" ? "저장됨 · 실시간 공유 중" : stText(); }); }, ctx))); };
-  const modeSel = h("div", { class: "seg" }, ...["개인", "조"].map(m => h("button", { type: "button", class: mode === m ? "on" : "", disabled: (m === "조" && !WHO.group) || (p.mode === "개인" && m === "조") ? true : null, onclick: () => { opt.mode = m; renderPractice(el, pid, opt); } }, m)));
-  if (opt.mode && !(opt.mode === "조" && (!WHO.group || p.mode === "개인"))) { mode = opt.mode; data = STORE.mine(pid, mode, WHO.group, WHO.name) || {}; }
+  const tabs = h("div", { class: "seg big", role: "tablist", "aria-label": "개인 또는 조" },
+    ...[["개인", "개인 · 내 기록"], ["조", WHO.group ? `조 · ${WHO.group}조 결과와 종합` : "조 (조 없음)"]].map(([m, l]) =>
+      h("button", { type: "button", role: "tab", "aria-selected": tab === m ? "true" : "false", class: tab === m ? "on" : "", disabled: m === "조" && !WHO.group ? true : null,
+        onclick: () => { if (tab !== m) { opt.tab = m; renderPractice(el, pid, opt); } } }, l)));
+  // 한 장(개인 또는 조 종합)의 입력 칸
+  function sheet(m) {
+    let data = STORE.mine(pid, m, WHO.group, WHO.name) || {};
+    const formBox = h("div", { class: "form" });
+    const status = h("span", { class: "muted small" }, stText());
+    let editing = 0;
+    const ctx = { get data() { return data; }, rerender: () => draw(), rerenderSoft: () => { clearTimeout(ctx._t); ctx._t = setTimeout(draw, 400); } };
+    const save = () => { editing = Date.now(); status.textContent = "저장하는 중…";
+      STORE.save(pid, m, WHO.group, WHO.name, data).then(r => { status.textContent = r === "shared" ? "저장됨 · 실시간 공유 중" : stText(); }); };
+    const draw = () => { formBox.innerHTML = ""; p.fields.forEach(f => formBox.append(renderField(f, data[f.k], v => { data[f.k] = v; save(); }, ctx))); };
+    draw();
+    return { formBox, status, get data() { return data; }, set data(v) { data = v; }, draw, save, busy: () => Date.now() - editing < 4000 || formBox.contains(document.activeElement) };
+  }
   const after = h("div", {});
-  const showA = h("button", { class: "btn primary", onclick: () => { after.innerHTML = ""; if (p.reveal) after.append(h("div", { class: "note good", html: p.reveal })); if (p.after) { const x = p.after(data); if (x) after.append(h("div", { class: "note", html: x })); } if (!after.childElementCount) after.append(h("div", { class: "note good" }, "저장되었습니다. 강사 화면에 바로 모입니다.")); } }, p.reveal || p.after ? "제출하고 해설 보기" : "제출 확인");
-  const mine = h("div", {});
-  const paintMine = () => {
-    mine.innerHTML = "";
-    const rs = STORE.list(r => r.pid === pid && WHO.group && r.group === WHO.group);
-    rs.sort((a, b) => (a.mode === b.mode ? String(a.name).localeCompare(String(b.name), "ko") : a.mode === "조" ? -1 : 1));
-    mine.append(h("div", { class: "ghead" }, h("b", {}, `${WHO.group}조 기록 · ${rs.length}건`), h("span", { class: "muted small" }, "내 기록과 우리 조 기록이 실시간으로 보입니다")));
-    const grid = h("div", { class: "tgrid" }); rs.forEach(r => grid.append(recCard(p, r, false)));
-    mine.append(rs.length ? grid : h("div", { class: "muted" }, "아직 우리 조 기록이 없습니다"));
-  };
+  const reveal = (d) => { after.innerHTML = ""; if (p.reveal) after.append(h("div", { class: "note good", html: p.reveal })); if (p.after) { const x = p.after(d); if (x) after.append(h("div", { class: "note", html: x })); } if (!after.childElementCount) after.append(h("div", { class: "note good" }, "저장되었습니다. 강사 화면에 바로 모입니다.")); };
   box.append(
-    h("div", { class: "phead" }, h("div", {}, h("div", { class: "kicker" }, `실습 ${p.id} · ⏱ ${p.time} · 권장 ${p.mode}`), h("h2", { class: "ptitle" }, p.title)), modeSel),
-    h("div", { class: "intro", html: p.intro }),
-    mode === "조" ? h("div", { class: "note" }, `조 기록은 ${WHO.group}조가 함께 쓰는 한 장입니다. 마지막에 저장한 내용이 남으니, 한 사람이 대표로 적거나 칸을 나누어 적으세요.`) : "",
-    formBox,
-    h("div", { class: "codebar" }, h("div", { class: "flabel" }, `제출 · 적는 대로 자동 저장됩니다 (${mode === "조" ? WHO.group + "조" : WHO.name || "이름 없음"})`), h("div", { class: "row" }, showA, status)),
-    after, h("div", { class: "gallery" }, mine));
-  el.append(box); draw(); paintMine();
+    h("div", { class: "phead" }, h("div", {}, h("div", { class: "kicker" }, `실습 ${p.id} · ⏱ ${p.time} · 권장 ${p.mode}`), h("h2", { class: "ptitle" }, p.title))),
+    h("div", { class: "intro", html: p.intro }), tabs);
+  if (tab === "개인") {
+    const sh = sheet("개인");
+    box.append(h("div", { class: "tabnote" }, `내 이름(${WHO.name || "이름 없음"})으로 저장되는 나만의 기록입니다. 다 적은 뒤 '조' 버튼을 누르면 조원들의 기록을 보고 조 종합을 할 수 있습니다.`),
+      sh.formBox,
+      h("div", { class: "codebar" }, h("div", { class: "flabel" }, "제출 · 적는 대로 자동 저장됩니다"), h("div", { class: "row" },
+        h("button", { class: "btn primary", onclick: () => reveal(sh.data) }, p.reveal || p.after ? "제출하고 해설 보기" : "제출 확인"), sh.status)),
+      after);
+    el.append(box);
+    live(el, () => { if (!sh.busy()) sh.status.textContent = stText(); });
+    return;
+  }
+  // 조 탭
+  const members = h("div", { class: "gallery" });
+  const paintMembers = () => {
+    members.innerHTML = "";
+    const rs = STORE.list(r => r.pid === pid && r.group === WHO.group && r.mode === "개인").sort((a, b) => String(a.name).localeCompare(String(b.name), "ko"));
+    members.append(h("div", { class: "ghead" }, h("b", {}, `① ${WHO.group}조 조원 기록 · ${rs.length}명`), h("span", { class: "muted small" }, "조원이 적는 대로 실시간으로 바뀝니다")));
+    const grid = h("div", { class: "tgrid" }); rs.forEach(r => grid.append(recCard(p, r, false)));
+    members.append(rs.length ? grid : h("div", { class: "muted" }, "아직 조원 기록이 없습니다. 각자 '개인'에서 먼저 적어 주세요."));
+  };
+  const sh = sheet("조");
+  // 글 칸은 조원 답을 모아 넣을 수 있게
+  const texts = p.fields.filter(f => f.type === "textarea" || f.type === "text");
+  const gather = texts.length ? h("button", { class: "btn ghost", onclick: () => {
+    const rs = STORE.list(r => r.pid === pid && r.group === WHO.group && r.mode === "개인");
+    texts.forEach(f => {
+      const add = rs.map(r => { try { const v = JSON.parse(r.data)[f.k]; return v ? `[${r.name}] ${v}` : ""; } catch (e) { return ""; } }).filter(Boolean);
+      if (!add.length) return;
+      const cur0 = sh.data[f.k] ? String(sh.data[f.k]) : "";
+      const merged = [cur0, ...add.filter(x => !cur0.includes(x))].filter(Boolean).join("\n");
+      sh.data[f.k] = merged;
+    });
+    sh.draw(); sh.save();
+  } }, "조원 글 모아 넣기") : "";
+  box.append(h("div", { class: "tabnote" }, `${WHO.group}조 조원들의 개인 기록을 보고, 아래 '조 종합'에 조의 결론을 함께 정리합니다.`),
+    members,
+    h("div", { class: "gsheet" },
+      h("div", { class: "ghead" }, h("b", {}, `② ${WHO.group}조 종합`), gather),
+      h("div", { class: "note" }, `조 종합은 ${WHO.group}조가 함께 쓰는 한 장입니다. 여럿이 같은 칸을 동시에 고치면 마지막에 저장한 내용이 남으니, 한 사람이 대표로 적거나 칸을 나누어 적으세요.`),
+      sh.formBox,
+      h("div", { class: "codebar" }, h("div", { class: "flabel" }, "조 종합 · 적는 대로 자동 저장되어 조원과 강사 화면에 바로 보입니다"), h("div", { class: "row" },
+        h("button", { class: "btn primary", onclick: () => reveal(sh.data) }, p.reveal || p.after ? "조 종합 제출하고 해설 보기" : "조 종합 제출 확인"), sh.status)),
+      after));
+  el.append(box); paintMembers();
   live(el, () => {
-    status.textContent = Date.now() - editing < 3000 ? status.textContent : stText();
-    paintMine();
-    // 조 기록: 다른 조원이 고친 내용 반영 (입력 중이 아닐 때만)
-    if (mode === "조" && Date.now() - editing > 4000 && !formBox.contains(document.activeElement)) {
-      const nd = STORE.mine(pid, mode, WHO.group, WHO.name);
-      if (nd && JSON.stringify(nd) !== JSON.stringify(data)) { data = nd; draw(); }
+    paintMembers();
+    if (!sh.busy()) {
+      sh.status.textContent = stText();
+      const nd = STORE.mine(pid, "조", WHO.group, WHO.name);
+      if (nd && JSON.stringify(nd) !== JSON.stringify(sh.data)) { sh.data = nd; sh.draw(); }
     }
   });
 }
@@ -469,7 +507,7 @@ function gallery(p) {
   };
   paint(); live(g, paint); return g;
 }
-const whoLabel = (r) => (r.mode === "조" ? `${r.group}조` : `${r.name}${r.group ? ` (${r.group}조)` : ""}`);
+const whoLabel = (r) => (r.mode === "조" ? `${r.group}조 종합` : `${r.name}${r.group ? ` (${r.group}조)` : ""}`);
 window.PR = { render: renderPractice, P, PBY, twoStep };
 window.PRX = { add, map: (c, m) => { MAPS[c] = m; }, MAPS, PRINCIPLES, AUDIT, CHECK27, S7_ITEMS, S7_GUIDE, AI_CHECK, MATRIX0, ITEMS0, STATIONS, STD, STDS, LV, h, esc, fmt };
 

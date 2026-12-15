@@ -2,7 +2,7 @@
 (function () {
 const { add, PRINCIPLES, AUDIT, CHECK27, S7_ITEMS, S7_GUIDE, AI_CHECK, MATRIX0, ITEMS0, STD, STDS, LV, h, esc, fmt } = window.PRX;
 // 실습이 열리는 슬라이드 번호: { 슬라이드: [실습 id] }
-window.PRX.map(1, {"81": ["1-1"], "82": ["1-2"]});
+window.PRX.map(1, {"59": ["1-2"], "81": ["1-1"]});
 
 /* ---------- 과목 1 ---------- */
 add({ id: "1-1", c: 1, title: "감사 지적 사례, 어느 원칙을 어겼나", mode: "조", time: "15분",
