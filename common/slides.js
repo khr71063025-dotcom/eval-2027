@@ -28,6 +28,8 @@ function txHtml(e) {
 }
 function el(e, imgs) {
   const cls = `class="el${e.in ? " st" : ""}" data-in="${e.in || 0}" data-out="${e.out || 0}"`;
+  // 한 줄 글자 (PDF에서 옮긴 글자): 원래 자리 너비에 맞춰 가로로만 늘이거나 줄임
+  if (e.t === "tl") return `<div ${cls} style="left:${e.x}px;top:${e.y}px;width:${e.w}px;height:${e.h}px;overflow:visible"><span class="tl" data-w="${e.w}" style="font-size:${e.fs}px;color:${e.c};${e.b ? "font-weight:700;" : ""}">${e.s}</span></div>`;
   if (e.t === "p") {
     const src = imgs[e.src]; if (!src) return "";
     let inner;
@@ -62,6 +64,10 @@ function el(e, imgs) {
 }
 /* 글자가 상자를 넘치면 글씨를 줄여 겹치지 않게 */
 function fit(root) {
+  root.querySelectorAll(".tl").forEach(t => {
+    t.style.transform = ""; const w = t.offsetWidth, want = +t.dataset.w;
+    if (w > 0 && want > 0) t.style.transform = `scaleX(${Math.min(1.25, Math.max(.6, want / w)).toFixed(3)})`;
+  });
   root.querySelectorAll(".tx").forEach(tx => {
     const inn = tx.firstElementChild; if (!inn) return;
     const k0 = parseFloat(tx.style.getPropertyValue("--k")) || 1;
@@ -104,7 +110,8 @@ const css = `.sl{position:relative;transform-origin:0 0;overflow:hidden;font-fam
 .sl .tx{position:absolute;inset:0;display:flex;flex-direction:column;box-sizing:border-box;overflow:visible}
 .sl .tx .in{width:100%}.sl p{margin:0}.sl a{color:inherit}
 .sl .stb{border-collapse:collapse;table-layout:fixed;width:100%;height:100%}.sl .stb td{box-sizing:border-box;overflow:hidden}
-.sl .el.hid{visibility:hidden}`;
+.sl .el.hid{visibility:hidden}
+.sl .tl{position:absolute;left:0;top:50%;white-space:nowrap;line-height:1;transform-origin:0 50%;translate:0 -50%;letter-spacing:-.01em}`;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 window.SL = { load, render, setStep, scale };
 })();
