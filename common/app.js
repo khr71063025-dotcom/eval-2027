@@ -76,7 +76,7 @@ function lecture(c, k) {
   $("main").innerHTML = `<div class="lec"><div class="lhead"><small>과목 ${c}</small><h2>${esc(name)}</h2><span>강사 ${esc(who)} · ${esc(org)} · ${hrs}시간</span></div>
   <div class="stage" role="img" aria-label="과목 ${c} 슬라이드 ${k}"><div class="host" id="sl"><div class="load">슬라이드를 불러오는 중…</div></div><button class="hit l" aria-label="이전 슬라이드" data-go="-1"></button><button class="hit r" aria-label="다음 슬라이드" data-go="1"></button></div>
   <div class="ctrl"><button data-go="-1" id="bprev">← 이전</button><button class="pri" data-go="1" id="bnext">다음 →</button>
-  <span class="cnt"><input id="kin" value="${k}" inputmode="numeric" aria-label="슬라이드 번호"> / ${N}</span><span class="stp" id="stp" aria-live="polite"></span><button id="allst" class="sm" hidden>전체 보기</button><span style="flex:1"></span>${c > 1 ? `<a href="${cHref(c - 1)}" style="color:var(--mut)">← 과목 ${c - 1}</a>` : ""}${c < 8 ? `<a href="${cHref(c + 1)}" style="color:var(--mut)">과목 ${c + 1} →</a>` : ""}</div>
+  <span class="cnt"><input id="kin" value="${k}" inputmode="numeric" aria-label="슬라이드 번호"> / ${N}</span><span class="stp" id="stp" aria-live="polite"></span><button id="allst" class="sm" hidden>전체 보기</button><button id="fsb" class="fsb" title="전체 화면 (F)">${FS.on ? "✕ 전체 화면 끝내기" : "⛶ 전체 화면"}</button><span style="flex:1"></span>${c > 1 ? `<a href="${cHref(c - 1)}" style="color:var(--mut)">← 과목 ${c - 1}</a>` : ""}${c < 8 ? `<a href="${cHref(c + 1)}" style="color:var(--mut)">과목 ${c + 1} →</a>` : ""}</div>
   <div class="prog"><i style="width:${k / N * 100}%"></i>${marks.map(m => `<b style="left:calc(${(m - .5) / N * 100}% - 2px)" title="실습 · 슬라이드 ${m}"></b>`).join("")}</div>
   ${marks.length ? `<div class="jump"><span style="font-size:13px;color:var(--mut);align-self:center">실습 바로 가기</span>${marks.map(m => `<a href="#c${c}/${m}" class="${m === k ? "on" : ""}">${m}쪽 · ${esc(map[m].map(pTitle).join(", ").slice(0, 34))}</a>`).join("")}</div>` : ""}
   ${!here && next ? `<div class="nexthint">다음 슬라이드는 <b>실습</b>입니다 · ${esc(next.map(pTitle).join(", "))}</div>` : ""}
@@ -84,6 +84,8 @@ function lecture(c, k) {
   $("main").querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
   const kin = $("kin"); kin.onchange = () => { const v = parseInt(kin.value); if (v) location.hash = `#c${c}/${Math.min(Math.max(1, v), N)}`; };
   const ab = $("allst"); if (ab) ab.onclick = () => setStep(cur.S - 1);
+  $("fsb").onclick = () => FS.toggle();
+  if (FS.on) window.scrollTo(0, 0);
   SL.load(c).then(deck => {
     if (cur.c !== c || cur.k !== k) return;
     const sd = deck.slides[k - 1]; if (!sd) return;
@@ -113,10 +115,37 @@ function go(d) {
   const N = S[cur.c - 1][4], k = cur.k + d;
   if (k >= 1 && k <= N) { if (d < 0) landLast = true; location.hash = `#c${cur.c}/${k}`; }
 }
+/* 전체 화면 모드: 브라우저 전체 화면(F11과 같은 효과) + 슬라이드를 화면 가득 */
+const FS = {
+  on: false, native: false, t: 0,
+  async enter() {
+    this.on = true; document.body.classList.add("fs"); this.label();
+    const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (rq && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { await rq.call(el); this.native = true; } catch (e) { this.native = false; } }
+    window.scrollTo(0, 0); this.poke(); this.fit();
+  },
+  async exit() {
+    this.on = false; document.body.classList.remove("fs", "fs-ui"); this.label();
+    const ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if ((document.fullscreenElement || document.webkitFullscreenElement) && ex) { try { await ex.call(document); } catch (e) {} }
+    this.native = false; this.fit();
+  },
+  toggle() { this.on ? this.exit() : this.enter(); },
+  label() { const b = $("fsb"); if (b) b.textContent = this.on ? "✕ 전체 화면 끝내기" : "⛶ 전체 화면"; },
+  fit() { setTimeout(() => { const h = $("sl"); if (h && cur.deck) SL.scale(h, cur.deck); }, 60); },
+  // 마우스를 움직이면 조작 막대와 끝내기 버튼이 잠깐 보임
+  poke() { if (!this.on) return; document.body.classList.add("fs-ui"); clearTimeout(this.t); this.t = setTimeout(() => document.body.classList.remove("fs-ui"), 2500); },
+};
+const onFsChange = () => { const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement); if (!isFs && FS.on && FS.native) FS.exit(); else FS.fit(); };
+document.addEventListener("fullscreenchange", onFsChange); document.addEventListener("webkitfullscreenchange", onFsChange);
+document.addEventListener("mousemove", () => FS.poke()); document.addEventListener("touchstart", () => FS.poke(), { passive: true });
+const fsx = document.createElement("button"); fsx.className = "fsx"; fsx.type = "button"; fsx.textContent = "✕ 전체 화면 끝내기 (Esc)"; fsx.onclick = () => FS.exit(); document.body.append(fsx);
 document.addEventListener("keydown", e => {
   if (!cur.c || !location.hash.startsWith("#c") || $("gate").hidden === false) return;
   const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
-  if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(1); }
+  if (e.key === "f" || e.key === "F" || e.key === "ㄹ") { e.preventDefault(); FS.toggle(); return; }
+  if (e.key === "Escape" && FS.on) { FS.exit(); return; }
+  if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(1); }
   if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
 });
 
