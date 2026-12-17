@@ -136,6 +136,8 @@ function renderField(f, val, set, ctx) {
   if (f.label && f.type !== "note") ap(wrap, h("div", { class: "flabel" }, f.label));
   const T = f.type;
   if (T === "note") { ap(wrap, h("div", { class: "note", html: f.html })); return wrap; }
+  // 위에서 고른 값에 따라 보여 주는 글 (예: 고른 문항의 원문)
+  if (T === "showmap") { const sv = ctx.data[f.fromField]; ap(wrap, sv && f.map[sv] ? h("div", { class: "itembox", html: f.map[sv] }) : h("div", { class: "muted" }, f.empty || "위에서 먼저 고르세요")); return wrap; }
   if (T === "text") { const i = h("input", { value: val || "", placeholder: f.ph || "" }); i.oninput = () => set(i.value); ap(wrap, i); return wrap; }
   if (T === "textarea") {
     const t = h("textarea", { rows: f.rows || 3, placeholder: f.ph || "" }); t.value = val || "";
@@ -326,7 +328,7 @@ function renderField(f, val, set, ctx) {
 function summarize(p, d) {
   const out = [];
   const one = (f, v) => {
-    if (v == null || v === "" || f.type === "note" || f.type === "guide" || f.type === "stdlevels") return;
+    if (v == null || v === "" || f.type === "note" || f.type === "guide" || f.type === "stdlevels" || f.type === "showmap") return;
     const L = `<div class="sl">${esc(f.label)}</div>`;
     if (f.type === "text" || f.type === "textarea") out.push(L + `<div class="sv">${esc(v)}</div>`);
     else if (f.type === "choice") { const opts = f.opts.map(o => (typeof o === "string" ? { v: o, l: o } : o)); const lab = (x) => opts.find(o => o.v === x)?.l || x; out.push(L + `<div class="sv">${esc([].concat(v).map(lab).join(", "))}</div>`); }
