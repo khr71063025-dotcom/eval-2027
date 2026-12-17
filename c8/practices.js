@@ -2,7 +2,7 @@
 (function () {
 const { add, PRINCIPLES, AUDIT, CHECK27, S7_ITEMS, S7_GUIDE, AI_CHECK, MATRIX0, ITEMS0, STD, STDS, LV, h, esc, fmt } = window.PRX;
 // 실습이 열리는 슬라이드 번호: { 슬라이드: [실습 id] }
-window.PRX.map(8, {"18": ["8-3"], "33": ["8-1"], "34": ["8-2"], "38": ["8-4"]});
+window.PRX.map(8, {"19": ["8-3"], "34": ["8-1"], "35": ["8-2"], "39": ["8-4"]});
 
 /* ---------- 과목 8 ---------- */
 add({ id: "8-1", c: 8, title: "같은 답안을 읽고 각자 점수 매기기", mode: "개인", time: "5분",
