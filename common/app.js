@@ -59,10 +59,16 @@ function whoBar() {
 
 /* 표지 */
 const metro = cur => `<div class="line">${S.map(([n, h], i) => `<a class="st${cur === i ? " on" : ""}" href="${cHref(i + 1)}"><i>${i + 1}</i><div><b>${n}</b><span>${h}시간</span></div></a>`).join("")}</div>`;
-const cover = () => `<section class="hero"><div class="k">2026 학생평가 전문가 연수 · 기본과정 (중등 과학)</div><h1>성취수준에서<br>피드백까지</h1>
+const cover = () => `<section class="hero"><div class="k">2027 학생평가 전문가(중등 과학) 기본과정 직무연수</div><h1>성취수준에서<br>피드백까지</h1>
   <p class="sub">성취평가의 원리부터 평가계획, 수행평가·정기시험·서논술형 평가 도구 개발, 결과 분석과 피드백까지 여덟 과목을 한 노선으로 걷습니다.</p>
   <div class="pills"><span style="background:var(--A)">A</span><span style="background:var(--B)">B</span><span class="C" style="background:var(--C)">C</span><span style="background:var(--D)">D</span><span style="background:var(--E)">E</span></div></section>
-  <section class="pad"><h2>연수 노선도 · 과목 1~8 · 24시간 · 역을 누르면 강의가 열립니다</h2>${metro(-1)}</section>`;
+  <section class="pad"><h2>연수 노선도 · 과목 1~8 · 24시간 · 역을 누르면 강의가 열립니다</h2>${metro(-1)}</section>
+  <section class="pad howto"><h2>이렇게 사용합니다</h2><div class="hgrid">
+    <div class="hc"><span>1</span><b>조와 이름으로 들어가기</b><p>처음 한 번만 입력하면 이 기기에서 계속 유지됩니다.</p></div>
+    <div class="hc"><span>2</span><b>강의 슬라이드 함께 보기</b><p>← → 키나 '다음'으로 넘기고, F 키로 전체 화면을 켜고 끕니다.</p></div>
+    <div class="hc"><span>3</span><b>실습은 개인 → 조 종합</b><p>실습 쪽에서 '개인'에 먼저 적고, '조'에서 조원 기록을 보며 함께 정리합니다.</p></div>
+    <div class="hc url"><span>↗</span><b>url.kr/9d7j78</b><p>이 사이트 주소입니다. 적는 내용은 자동으로 저장되어 강사 화면에 모입니다.</p></div>
+  </div></section>`;
 
 /* 강의 */
 let cur = { c: 0, k: 1, st: 0, S: 0 };

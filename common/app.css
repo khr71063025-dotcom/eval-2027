@@ -83,3 +83,11 @@ body.fs .fsx{display:block;position:fixed;top:12px;right:12px;z-index:41;padding
 body.fs.fs-ui .ctrl,body.fs.fs-ui .fsx{opacity:1;pointer-events:auto}
 body.fs .prog,body.fs .jump,body.fs .nexthint{display:none}
 body.fs .pbox{max-width:1200px;margin:0 auto 24px;background:var(--bg);border-radius:14px}
+
+.howto .hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.howto .hc{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
+.howto .hc span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--vi);color:#fff;font-weight:800;font-size:14px;margin-bottom:8px}
+.howto .hc b{display:block;font-size:15px;margin-bottom:4px}.howto .hc p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.55}
+.howto .hc.url{background:var(--side)}.howto .hc.url b{color:var(--vi);font-size:17px}
+@media (max-width:900px){.howto .hgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.howto .hgrid{grid-template-columns:1fr}.who b{white-space:nowrap;font-size:12.5px;padding:5px 8px}.who button,.who .adm{padding:5px 9px;font-size:12px;white-space:nowrap}.bar #ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

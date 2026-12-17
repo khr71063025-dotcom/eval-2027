@@ -29,7 +29,7 @@ const Q7 = {
 <div class="box">화학 반응이 일어나려면 반응물이 충분한 양의 에너지를 가져야 하며, 이 때 화학 반응이 일어나는 데 필요한 최소한의 에너지를 ⓐ라 한다.</div>`,
 };
 // 평가 문항 개발 양식(서·논술형, 모둠) 공통 칸
-const SEC = (t) => ({ k: "_" + t, type: "note", html: `<div class="secttl">${t}</div>` });
+const SEC = (t) => ({ k: "_" + t, type: "note", plain: true, html: `<div class="secttl">${t}</div>` });
 const OVERVIEW = (stdField) => [
   SEC("1 평가 개요"),
   { k: "grade", type: "text", label: "학교급 · 학년", ph: "고등학교 1학년" },

@@ -135,7 +135,7 @@ function renderField(f, val, set, ctx) {
   const wrap = h("div", { class: "field f-" + f.type });
   if (f.label && f.type !== "note") ap(wrap, h("div", { class: "flabel" }, f.label));
   const T = f.type;
-  if (T === "note") { ap(wrap, h("div", { class: "note", html: f.html })); return wrap; }
+  if (T === "note") { ap(wrap, f.plain ? h("div", { html: f.html }) : h("div", { class: "note", html: f.html })); return wrap; }
   // 위에서 고른 값에 따라 보여 주는 글 (예: 고른 문항의 원문)
   if (T === "showmap") { const sv = ctx.data[f.fromField]; ap(wrap, sv && f.map[sv] ? h("div", { class: "itembox", html: f.map[sv] }) : h("div", { class: "muted" }, f.empty || "위에서 먼저 고르세요")); return wrap; }
   if (T === "text") { const i = h("input", { value: val || "", placeholder: f.ph || "" }); i.oninput = () => set(i.value); ap(wrap, i); return wrap; }
