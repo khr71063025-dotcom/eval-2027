@@ -309,7 +309,7 @@ function renderField(f, val, set, ctx) {
       DIF.forEach(d => { const its = v.items.filter(it => it[2] === d); const tot = its.reduce((s, it) => s + (Number(it[1]) || 0), 0); cell[d] = { tot }; LV.forEach(L => { cell[d][L] = tot ? its.reduce((s, it) => s + v.mx[L][LV.indexOf(it[3])] * (Number(it[1]) || 0) / tot, 0) : null; }); });
       return { cut, cell, total: v.items.reduce((s, it) => s + (Number(it[1]) || 0), 0) };
     };
-    const push = () => { const c = calc(); set({ items: v.items.map(r => [...r]), mx: v.mx, cut: c.cut, total: c.total }); };
+    const push = (quiet) => { const c = calc(); set({ items: v.items.map(r => [...r]), mx: v.mx, cut: c.cut, total: c.total }, quiet); };
     const it = h("table", { class: "tbl" }, h("tr", {}, h("th", {}, "문항"), h("th", {}, "배점"), h("th", {}, "난이도"), h("th", {}, "목표 성취수준"), h("th", {}, "")));
     v.items.forEach((r, i) => {
       const a = h("input", { value: r[0] }), b = h("input", { value: r[1], type: "number", step: "0.1", style: "width:80px" });
@@ -333,7 +333,7 @@ function renderField(f, val, set, ctx) {
       h("div", { class: "flabel" }, "③ 15칸 예상정답률 (난이도 묶음 안)"), h("div", { class: "scroll" }, ct),
       h("div", { class: "flabel" }, `④ 분할점수 (선택형 ${fmt(c.total)}점 중)`), h("div", { class: "scroll" }, fin),
       h("div", { class: "note" }, "목표 성취수준이 같으면 난이도만 바꿔도 15칸은 달라지지만 최종 분할점수는 그대로입니다. 난이도를 바꿔 확인해 보세요."));
-    if (!val) push();
+    if (!val) push(true);
     return wrap;
   }
   if (T === "prompt") {
