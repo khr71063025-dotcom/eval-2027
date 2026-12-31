@@ -236,14 +236,53 @@ function renderField(f, val, set, ctx) {
     const L6 = ["A최대", "A최소", "B", "C", "D", "E"], PC = [1, 0.9, 0.8, 0.7, 0.6, 0.4];
     const sc = (b, k) => Math.round(b * PC[k] * 10) / 10;
     const FIX = { A: [1, 2, 1, 2], C: [3, 4, 3, 3], E: [4, 5, 5, 5] }; // 칸 번호 (0=A최대)
+    // 달걀을 지켜라 채점표 (과목 4 슬라이드 24·25쪽) · [짧은 말, 기술어]
+    const RUB = [
+      [["두 방법을 함께 설계, 이유를 충격량·운동량으로", "충돌 시간을 늘리는 방법과 힘을 나누는 방법을 함께 정해 설계안을 그리고, 재료·구조를 고른 이유를 충격량과 운동량의 관계로 씀"],
+       ["한 방법 설계, 이유를 충격량과 연결", "충돌 시간을 늘리거나 힘을 나누는 방법을 정해 설계안을 그리고, 재료·구조를 고른 이유를 충격량과 연결해 씀"],
+       ["충격 줄이는 방법 설계, 재료 고른 이유", "충격을 줄이는 방법을 정해 설계안을 그리고 재료를 고른 이유를 씀"],
+       ["설계안을 그리고 재료·구조를 정함", "설계안을 그림으로 그리고 재료와 구조를 정함"],
+       ["예시를 참고해 설계안·재료를 정함", "안내된 예시를 참고해 설계안을 그리고 재료를 정함"],
+       ["예시 설계를 따라 그림", "안내된 예시 설계를 따라 그림"]],
+      [["고쳐 다시 시험하고 두 결과를 비교", "같은 높이·조건에서 시험하고 결과를 근거로 설계를 고쳐 다시 시험한 뒤, 두 결과를 비교해 개선 효과를 씀"],
+       ["결과를 근거로 고쳐 다시 시험", "같은 높이·조건에서 시험하고, 결과를 근거로 설계를 고쳐 다시 시험함"],
+       ["시험·기록하고 고칠 점을 찾음", "같은 높이·조건에서 시험하고 결과(실패 포함)를 기록한 뒤 고칠 점을 찾음"],
+       ["같은 조건에서 시험하고 기록", "같은 높이·조건에서 시험하고 결과(실패 포함)를 기록함"],
+       ["시험해 보고 기록", "시험해 보고 결과를 기록함"],
+       ["도움 받아 시험, 결과 일부 기록", "도움을 받아 시험하고 결과 일부를 기록함"]],
+      [["충격량=운동량 변화로 결과와 연결, 조건 바꿔 예측", "충격량이 운동량의 변화와 같음을 써서 충돌 시간과 평균 힘의 관계를 자신이 만든 장치의 시험 결과(실패 포함)와 연결해 설명하고, 낙하 높이·재료를 바꿀 때 평균 힘이 어떻게 달라질지 예측함"],
+       ["충격량=운동량 변화, 평균 힘 감소를 결과와 연결", "충격량이 운동량의 변화와 같음을 써서, 충돌 시간이 늘면 평균 힘이 줄어듦을 자신이 만든 장치의 시험 결과(실패 포함)와 연결해 설명함"],
+       ["충격량·운동량 변화 관계로 원리 설명", "충격량과 운동량 변화의 관계로 자신이 만든 장치가 달걀을 보호하는 원리를 설명함"],
+       ["충돌 시간↑ 충격↓를 구조와 연결해 말함", "충돌 시간이 길수록 충격이 줄어든다는 것을 장치 구조와 연결해 말함"],
+       ["용어를 바르게 써서 원리를 말함", "'충격량', '운동량'을 바르게 써서 장치의 원리를 말함"],
+       ["깨졌는지·과학 원리가 쓰였다만 말함", "달걀이 깨졌는지와 '과학 원리가 쓰였다'는 것만 말함"]],
+      [["대책을 새로 고안·발표, 의견으로 보완", "시험 결과를 근거로 생활 속 안전사고 예방 대책이나 장치를 새로 고안해 제안하고, 발표로 공유한 뒤 다른 모둠의 의견으로 보완함"],
+       ["대책을 제안하고 발표로 공유", "시험 결과를 근거로 생활 속 안전사고 예방 대책이나 장치를 제안하고 발표로 공유함"],
+       ["안전장치 원리를 충격량·운동량으로 설명", "에어백·헬멧 등 안전장치에 쓰인 원리를 충격량과 운동량으로 설명함"],
+       ["적용 사례를 조사해 발표", "안전장치나 스포츠에 충격량과 운동량의 관계가 적용된 사례를 조사해 발표함"],
+       ["같은 원리를 쓰는 예를 듦", "같은 원리를 쓰는 안전장치나 스포츠 예를 듦"],
+       ["과학 원리가 쓰인다는 것만 말함", "안전장치나 스포츠에 과학 원리가 쓰인다는 것만 말함"]],
+    ];
     const v = val || { B: [null, null, null, null], D: [null, null, null, null] };
     const sum = (a) => a.every(x => x != null && x !== "") ? Math.round(a.reduce((s2, x, j) => s2 + sc(ITEMS[j][1], Number(x)), 0) * 10) / 10 : null;
+    // ① 채점표 (접어 보기)
+    const rt = h("table", { class: "tbl rub" }, h("tr", {}, h("th", {}, "칸"), ...ITEMS.map(([n, m]) => h("th", {}, `${n} (${m})`))));
+    L6.forEach((L, k) => rt.append(h("tr", {}, h("th", { class: "rh lv" + L[0] }, `${L} ${Math.round(PC[k] * 100)}%`),
+      ...ITEMS.map(([n, m], j) => h("td", {}, h("b", {}, sc(m, k) + "점 "), RUB[j][k][1])))));
+    const rub = h("details", { class: "rubbox", open: true }, h("summary", {}, "채점표 보기 · 달걀을 지켜라 (100점, 슬라이드 24·25쪽)"), h("div", { class: "scroll" }, rt));
+    // ② 칸 고르기
     const tb = h("table", { class: "tbl calc" }, h("tr", {}, h("th", {}, "띠"), ...ITEMS.map(([n, m]) => h("th", { class: "c" }, `${n} (${m})`)), h("th", { class: "c" }, "합계 (100)")));
     LV.forEach(l => {
-      const tr = h("tr", { class: FIX[l] ? "fixed" : "edit" }, h("th", { class: "rh lv" + l }, l));
-      if (FIX[l]) { FIX[l].forEach((k, j) => tr.append(h("td", { class: "c" }, `${sc(ITEMS[j][1], k)} ${L6[k]}`))); tr.append(h("td", { class: "c b" }, sum(FIX[l]))); }
+      const tr = h("tr", { class: FIX[l] ? "fixed" : "edit" }, h("th", { class: "rh lv" + l }, l, h("div", { class: "rsub" }, FIX[l] ? "강의 값" : "직접 고르기")));
+      if (FIX[l]) { FIX[l].forEach((k, j) => tr.append(h("td", { class: "c" }, h("div", {}, `${sc(ITEMS[j][1], k)} ${L6[k]}`), h("div", { class: "cdesc" }, RUB[j][k][0])))); tr.append(h("td", { class: "c b" }, sum(FIX[l]))); }
       else {
-        ITEMS.forEach(([n, m], j) => { const sl = h("select", {}, h("option", { value: "" }, "?"), ...L6.map((L, k) => h("option", { value: String(k) }, `${L} ${sc(m, k)}`))); sl.value = v[l][j] ?? ""; sl.onchange = () => { v[l][j] = sl.value === "" ? null : Number(sl.value); set({ B: [...v.B], D: [...v.D], sumB: sum(v.B), sumD: sum(v.D) }); ctx.rerender(); }; tr.append(h("td", { class: "c" }, sl)); });
+        ITEMS.forEach(([n, m], j) => {
+          const sl = h("select", { "aria-label": `${l} 학생 · ${n}` }, h("option", { value: "" }, "칸 고르기"), ...L6.map((L, k) => h("option", { value: String(k) }, `${L} ${sc(m, k)} · ${RUB[j][k][0]}`)));
+          sl.value = v[l][j] ?? "";
+          sl.onchange = () => { v[l][j] = sl.value === "" ? null : Number(sl.value); set({ B: [...v.B], D: [...v.D], sumB: sum(v.B), sumD: sum(v.D) }); ctx.rerender(); };
+          const k = v[l][j];
+          tr.append(h("td", { class: "c" }, sl, k != null && k !== "" ? h("div", { class: "cdesc on" }, RUB[j][k][1]) : null));
+        });
         const t = sum(v[l]); tr.append(h("td", { class: "c b big" }, t == null ? "–" : t));
       }
       tb.append(tr);
@@ -254,7 +293,9 @@ function renderField(f, val, set, ctx) {
     const cmp = h("table", { class: "tbl" }, h("tr", {}, h("th", {}, ""), ...LV.map(l => h("th", { class: "c lv" + l }, l))),
       h("tr", {}, h("th", {}, "우리 맞춤선"), ...LV.map(l => h("td", { class: "c b" }, cuts[l] ?? "–"))),
       h("tr", {}, h("th", {}, "고정선 (100점)"), ...LV.map(l => h("td", { class: "c" }, fixed[l]))));
-    ap(wrap, h("div", { class: "scroll" }, tb), h("div", { class: "note" }, "칸 점수 = 항목 배점 × 기준 성취율 (A최대 100 · A최소 90 · B 80 · C 70 · D 60 · E 40%). 모든 항목이 B칸이면 정확히 80점입니다. A·C·E 줄은 강의에서 함께 매긴 값입니다."),
+    ap(wrap, rub,
+      h("div", { class: "note" }, "위에 쓴 B·D 학생 한 문장을 보며, 그 학생이 항목마다 채점표의 어느 칸에 해당할지 고릅니다. 고른 칸의 기술어가 아래에 나오니 학생 모습과 맞는지 확인하세요. A·C·E 줄은 강의(45·46쪽)에서 함께 매긴 값입니다."),
+      h("div", { class: "scroll" }, tb), h("div", { class: "note" }, "칸 점수 = 항목 배점 × 기준 성취율 (A최대 100 · A최소 90 · B 80 · C 70 · D 60 · E 40%). 모든 항목이 B칸이면 정확히 80점입니다."),
       h("div", { class: "flabel" }, "우리 조의 선"), h("div", { class: "scroll" }, cmp),
       sB != null && sD != null ? h("div", { class: "note " + (ok ? "good" : "warn") }, ok ? "선이 A > B > C > D > E 순서로 잘 놓였습니다. 조마다 값이 조금씩 다를 거예요. 그래서 협의가 필요합니다." : `선의 순서를 확인하세요: A(${cuts.A}) > B > C(${cuts.C}) > D > E(${cuts.E})`) : null);
     return wrap;

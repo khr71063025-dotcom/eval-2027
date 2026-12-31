@@ -209,3 +209,13 @@
 .prx .itembox .sub{margin-top:6px}.prx .secttl{margin:22px 0 4px;padding:8px 12px;border-radius:10px;background:var(--soft);color:var(--ink);font-weight:800;font-size:16px}
 .prx .itembox .sub,.prx .itembox .q,.prx .itembox .box{color:var(--ink);opacity:1}
 .prx .note .rep{background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:6px;line-height:1.55}
+/* 4-2 채점표와 칸 기술어 */
+.prx .rubbox{margin:4px 0 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.prx .rubbox>summary{cursor:pointer;font-weight:700;font-size:14px}
+.prx .tbl.rub{font-size:13px;margin-top:8px}
+.prx .tbl.rub td{vertical-align:top;line-height:1.45;min-width:170px}
+.prx .calc td{vertical-align:top}
+.prx .calc .cdesc{font-size:12px;line-height:1.35;color:var(--muted);margin-top:4px;text-align:left;max-width:200px}
+.prx .calc .cdesc.on{color:var(--ink)}
+.prx .calc .rsub{font-size:11px;font-weight:400;color:var(--muted)}
+.prx .calc select{max-width:190px}
