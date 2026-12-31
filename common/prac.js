@@ -469,7 +469,7 @@ function renderPractice(el, pid, opt) {
     const ctx = { get data() { return data; }, rerender: () => draw(), rerenderSoft: () => { clearTimeout(ctx._t); ctx._t = setTimeout(draw, 400); } };
     const save = () => { editing = Date.now(); status.textContent = "저장하는 중…";
       STORE.save(pid, m, WHO.group, WHO.name, data).then(r => { status.textContent = r === "shared" ? "저장됨 · 실시간 공유 중" : stText(); }); };
-    const draw = () => { formBox.innerHTML = ""; p.fields.forEach(f => formBox.append(renderField(f, data[f.k], v => { data[f.k] = v; save(); }, ctx))); };
+    const draw = () => { formBox.innerHTML = ""; p.fields.forEach(f => formBox.append(renderField(f, data[f.k], (v, quiet) => { data[f.k] = v; if (!quiet) save(); }, ctx))); };
     draw();
     return { formBox, status, get data() { return data; }, set data(v) { data = v; }, draw, save, busy: () => Date.now() - editing < 4000 || formBox.contains(document.activeElement) };
   }
