@@ -88,6 +88,7 @@ const P = [];
 const PBY = {};
 const add = (o) => { P.push(o); PBY[o.id] = o; };
 const MAPS = {};
+const EX = {}; // 작성 예시 (가상 교사) · 저장소와 섞이지 않는 읽기 전용
 
 /* 학생평가 연수 실습실 — 화면과 저장 */
 const STDS = window.__STDS__;
@@ -336,7 +337,7 @@ function summarize(p, d) {
     else if (f.type === "grid") out.push(L + `<table class="mini">${f.rows.map((r, i) => v[i] || v["m" + i] ? `<tr><td>${esc(r)}</td><td class="c">${esc(v[i] || "")}</td>${f.memo ? `<td>${esc(v["m" + i] || "")}</td>` : ""}</tr>` : "").join("")}</table>`);
     else if (f.type === "table") out.push(L + `<table class="mini">${f.rows.map((r, i) => (v[i] || []).some(x => x) ? `<tr><th>${esc(r)}</th>${f.cols.map((_, j) => `<td>${esc((v[i] || [])[j] || "")}</td>`).join("")}</tr>` : "").join("")}</table>`);
     else if (f.type === "group") f.fields.forEach(sf => { const vv = v[sf.k]; if (vv) { out.push(`<div class="sl">${esc(f.label)} · ${esc(sf.label)}</div><div class="sv">${esc([].concat(vv).join(", "))}</div>`); } });
-    else if (f.type === "peer") out.push(L + `<div class="sv">${esc(v.group ? v.group + "조" : "")}</div>`);
+    else if (f.type === "peer") out.push(L + `<div class="sv">${esc(v.group ? v.group + "조" : "")}${v.text ? `<div class="muted small">${esc(v.text)}</div>` : ""}</div>`);
     else if (f.type === "blueprint") out.push(L + `<table class="mini"><tr><th></th><th>A 동사</th><th>정기</th><th>수행</th></tr>${Object.entries(v).map(([c, r]) => `<tr><th>${esc(c.replace("10통과1-", ""))}</th><td>${esc(r.verb || "")}</td><td class="c">${esc(r.exam || "")}</td><td class="c">${esc(r.perf || "")}</td></tr>`).join("")}</table>`);
     else if (f.type === "cutcalc") out.push(L + `<div class="sv big">B ${v.sumB ?? "–"}점 · D ${v.sumD ?? "–"}점</div><div class="muted small">B ${esc((v.B || []).map(k => ["A최대","A최소","B","C","D","E"][k] || "?").join("·"))} / D ${esc((v.D || []).map(k => ["A최대","A최소","B","C","D","E"][k] || "?").join("·"))}</div>`);
     else if (f.type === "matrix" && v.cut) out.push(L + `<table class="mini"><tr>${["A/B", "B/C", "C/D", "D/E", "E/미도달"].map(x => `<th>${x}</th>`).join("")}</tr><tr>${LV.map(l => `<td class="c b">${fmt(v.cut[l], 2)}</td>`).join("")}</tr></table>`);
@@ -410,7 +411,7 @@ function renderPractice(el, pid, opt) {
     const fb = h("div", { class: "form" }); const tmp = {}; const ctx = { get data() { return tmp; }, rerender: () => d0(), rerenderSoft: () => d0() };
     const d0 = () => { fb.innerHTML = ""; p.fields.forEach(f => fb.append(renderField(f, tmp[f.k], v => { tmp[f.k] = v; }, ctx))); };
     pv.addEventListener("toggle", () => { if (pv.open && !fb.childElementCount) d0(); }); pv.append(fb);
-    box.append(pv, gallery(p)); el.append(box); return; }
+    box.append(pv, gallery(p), exampleBox(p) || ""); el.append(box); return; }
   // 개인 탭: 내가 적는 칸 / 조 탭: 조원 결과 보기 + 조 종합
   let tab = opt.tab === "조" && WHO.group ? "조" : "개인";
   el.innerHTML = "";
@@ -443,7 +444,7 @@ function renderPractice(el, pid, opt) {
       sh.formBox,
       h("div", { class: "codebar" }, h("div", { class: "flabel" }, "제출 · 적는 대로 자동 저장됩니다"), h("div", { class: "row" },
         h("button", { class: "btn primary", onclick: () => reveal(sh.data) }, p.reveal || p.after ? "제출하고 해설 보기" : "제출 확인"), sh.status)),
-      after);
+      after, exampleBox(p) || "");
     el.append(box);
     live(el, () => { if (!sh.busy()) sh.status.textContent = stText(); });
     return;
@@ -479,7 +480,7 @@ function renderPractice(el, pid, opt) {
       sh.formBox,
       h("div", { class: "codebar" }, h("div", { class: "flabel" }, "조 종합 · 적는 대로 자동 저장되어 조원과 강사 화면에 바로 보입니다"), h("div", { class: "row" },
         h("button", { class: "btn primary", onclick: () => reveal(sh.data) }, p.reveal || p.after ? "조 종합 제출하고 해설 보기" : "조 종합 제출 확인"), sh.status)),
-      after));
+      after), exampleBox(p) || "");
   el.append(box); paintMembers();
   live(el, () => {
     paintMembers();
@@ -489,6 +490,27 @@ function renderPractice(el, pid, opt) {
       if (nd && JSON.stringify(nd) !== JSON.stringify(sh.data)) { sh.data = nd; sh.draw(); }
     }
   });
+}
+function exampleBox(p) {
+  const ex = EX[p.id]; if (!ex) return null;
+  const n = ex.groups.reduce((s, g) => s + g.members.length, 0);
+  const d = h("details", { class: "exbox" }, h("summary", {}, `작성 예시 보기 · 가상 교사 ${n}명 (${ex.groups.length}개 조)`));
+  let built = false;
+  d.addEventListener("toggle", () => {
+    if (!d.open || built) return; built = true;
+    const body = h("div", { class: "exbody" },
+      h("div", { class: "note" }, "연수 진행을 돕기 위해 만든 가상의 작성 예시입니다. 실제 참가자 기록과 섞이지 않고 저장되지도 않습니다." + (ex.note ? " " + ex.note : "")));
+    ex.groups.forEach(g => {
+      const grid = h("div", { class: "tgrid" });
+      g.members.forEach(([name, data]) => grid.append(recCard(p, { name, group: g.g, mode: "개인", data: JSON.stringify(data) }, false)));
+      const sub = h("div", { class: "gsub" }, h("div", { class: "flabel" }, `${g.g}조${g.tag ? " · " + g.tag : ""}`), grid);
+      if (g.team) { const c = recCard(p, { name: "", group: g.g, mode: "조", data: JSON.stringify(g.team) }, false); c.classList.add("star"); sub.append(h("div", { class: "flabel" }, `${g.g}조 종합`), c); }
+      body.append(sub);
+    });
+    if (ex.memo) body.append(h("div", { class: "note good", html: ex.memo }));
+    d.append(body);
+  });
+  return d;
 }
 function gallery(p) {
   const g = h("div", { class: "gallery" });
@@ -511,6 +533,6 @@ function gallery(p) {
 }
 const whoLabel = (r) => (r.mode === "조" ? `${r.group}조 종합` : `${r.name}${r.group ? ` (${r.group}조)` : ""}`);
 window.PR = { render: renderPractice, P, PBY, twoStep };
-window.PRX = { add, map: (c, m) => { MAPS[c] = m; }, MAPS, PRINCIPLES, AUDIT, CHECK27, S7_ITEMS, S7_GUIDE, AI_CHECK, MATRIX0, ITEMS0, STATIONS, STD, STDS, LV, h, esc, fmt };
+window.PRX = { add, map: (c, m) => { MAPS[c] = m; }, example: (pid, o) => { EX[pid] = o; }, MAPS, PRINCIPLES, AUDIT, CHECK27, S7_ITEMS, S7_GUIDE, AI_CHECK, MATRIX0, ITEMS0, STATIONS, STD, STDS, LV, h, esc, fmt };
 
 })();
